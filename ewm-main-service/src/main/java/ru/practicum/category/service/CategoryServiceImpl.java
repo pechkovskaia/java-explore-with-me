@@ -28,7 +28,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional
     public CategoryDto create(NewCategoryDto dto) {
         if (categoryRepository.existsByName(dto.getName())) {
-            throw new ConflictException("Category with name=" + dto.getName() + " already exists");
+            throw new ConflictException("Категория с именем=" + dto.getName() + " уже существует");
         }
         Category saved = categoryRepository.save(CategoryMapper.toCategory(dto));
         return CategoryMapper.toCategoryDto(saved);
@@ -39,7 +39,7 @@ public class CategoryServiceImpl implements CategoryService {
     public CategoryDto update(Long catId, CategoryDto dto) {
         Category category = getCategoryOrThrow(catId);
         if (categoryRepository.existsByNameAndIdNot(dto.getName(), catId)) {
-            throw new ConflictException("Category with name=" + dto.getName() + " already exists");
+            throw new ConflictException("Категория с именем=" + dto.getName() + " уже существует");
         }
         category.setName(dto.getName());
         return CategoryMapper.toCategoryDto(category);
@@ -48,11 +48,12 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     public void delete(Long catId) {
-        getCategoryOrThrow(catId);
+        Category category = getCategoryOrThrow(catId);
+
         if (eventRepository.existsByCategoryId(catId)) {
-            throw new ConflictException("The category is not empty");
+            throw new ConflictException("Категория не пуста и не может быть удалена");
         }
-        categoryRepository.deleteById(catId);
+        categoryRepository.delete(category);
     }
 
     @Override
@@ -69,6 +70,6 @@ public class CategoryServiceImpl implements CategoryService {
 
     private Category getCategoryOrThrow(Long catId) {
         return categoryRepository.findById(catId)
-                .orElseThrow(() -> new NotFoundException("Category with id=" + catId + " was not found"));
+                .orElseThrow(() -> new NotFoundException("Категория с id=" + catId + " не найдена"));
     }
 }
