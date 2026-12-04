@@ -1,3 +1,4 @@
+
 package ru.practicum.exception;
 
 import jakarta.validation.ConstraintViolationException;
@@ -27,10 +28,10 @@ public class ErrorHandler {
         FieldError fieldError = e.getBindingResult().getFieldError();
         String message = fieldError == null
                 ? e.getMessage()
-                : String.format("Field: %s. Error: %s. Value: %s",
+                : String.format("Поле: %s. Ошибка: %s. Переданное значение: %s",
                 fieldError.getField(), fieldError.getDefaultMessage(), fieldError.getRejectedValue());
         log.warn("400 BAD_REQUEST: {}", message);
-        return build(HttpStatus.BAD_REQUEST, "Incorrectly made request.", message);
+        return build(HttpStatus.BAD_REQUEST, "Некорректный запрос.", message);
     }
 
     @ExceptionHandler({
@@ -44,28 +45,28 @@ public class ErrorHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiError handleBadRequest(Exception e) {
         log.warn("400 BAD_REQUEST: {}", e.getMessage());
-        return build(HttpStatus.BAD_REQUEST, "Incorrectly made request.", e.getMessage());
+        return build(HttpStatus.BAD_REQUEST, "Некорректный запрос.", e.getMessage());
     }
 
     @ExceptionHandler(NotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ApiError handleNotFound(NotFoundException e) {
         log.warn("404 NOT_FOUND: {}", e.getMessage());
-        return build(HttpStatus.NOT_FOUND, "The required object was not found.", e.getMessage());
+        return build(HttpStatus.NOT_FOUND, "Запрашиваемый объект не найден.", e.getMessage());
     }
 
     @ExceptionHandler(ConflictException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError handleConflict(ConflictException e) {
         log.warn("409 CONFLICT: {}", e.getMessage());
-        return build(HttpStatus.CONFLICT, "For the requested operation the conditions are not met.", e.getMessage());
+        return build(HttpStatus.CONFLICT, "Невозможно выполнить операцию из-за конфликта с текущим состоянием данных.", e.getMessage());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError handleIntegrity(DataIntegrityViolationException e) {
         log.warn("409 CONFLICT (DB): {}", e.getMostSpecificCause().getMessage());
-        return build(HttpStatus.CONFLICT, "Integrity constraint has been violated.",
+        return build(HttpStatus.CONFLICT, "Нарушено ограничение целостности данных.",
                 e.getMostSpecificCause().getMessage());
     }
 
@@ -73,7 +74,7 @@ public class ErrorHandler {
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiError handleOther(Exception e) {
         log.error("500 INTERNAL_SERVER_ERROR", e);
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error.", e.getMessage());
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Внутренняя ошибка сервера.", e.getMessage());
     }
 
     private ApiError build(HttpStatus status, String reason, String message) {
@@ -86,3 +87,4 @@ public class ErrorHandler {
                 .build();
     }
 }
+
